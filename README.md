@@ -7,3 +7,5 @@ Open `index.html` in a browser or use the GitHub Pages site. Select **Load examp
 Calculations run in the browser. The calculator does not transmit or retain participant inputs. GitHub Pages logs visitors’ IP addresses for security. The calculator is intended for research and reproducibility.
 
 [Open the Fall Risk Calculator](https://xzw511.github.io/111/)
+
+[Download the offline calculator (ZIP)](https://github.com/xzw511/111/archive/refs/heads/main.zip). Extract the ZIP and open `index.html` in a browser. The extracted calculator works offline.
