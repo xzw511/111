@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>M2 Fall Risk Calculator</title>
+<style>
+:root{color-scheme:light;--paper:#f3f6f5;--white:#fff;--ink:#142b2e;--muted:#425e61;--line:#cddbd7;--teal:#135e55;--soft:#eaf4f0;--amber:#70501f;--alert:#a1372d;--focus:#14736a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei UI",sans-serif}
+a{color:var(--teal);text-underline-offset:.2em}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:1120px;margin:auto;padding:0 30px}
+.skip{position:absolute;left:16px;top:-100px;background:white;padding:8px;z-index:1}.skip:focus{top:8px}
+.top{background:#173e40;color:#f1f8f6;border-bottom:4px solid #77ada1}
+.header{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.identity{font-weight:700;font-size:15px;letter-spacing:.015em;color:#f4f8f7}
+.lang{border:1px solid #a9cbc3;border-radius:7px;padding:.4rem .72rem;color:#fff;background:transparent;font-weight:600}
+.lang:hover{background:#285355}
+.hero{padding:42px 0 28px}.hero h1{font:700 clamp(1.9rem,4.8vw,3.32rem)/1.12 Georgia,"Microsoft YaHei UI",serif;margin:0 0 12px;letter-spacing:-.035em}
+:lang(zh-CN) .hero h1{letter-spacing:0}
+.hero p{color:var(--muted);max-width:72ch;margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--white);border:1px solid var(--line);border-radius:13px;padding:25px;min-width:0}
+.card h2{font-size:1.23rem;margin:0 0 .35rem}
+.hint{font-size:.87rem;color:var(--muted);margin:.2rem 0 .95rem}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:17px 14px;margin-top:18px}
+.field label{font-weight:650;font-size:.9rem;display:block;margin:0 0 .31rem}
+.field{min-width:0}
+input,select{min-height:44px;width:100%;max-width:100%;border:1px solid #aabfb9;border-radius:7px;background:#fff;color:var(--ink);font:inherit;padding:7px 9px}
+select:invalid{color:var(--muted)}
+input::placeholder{color:#607779}
+:where(input,select,button,summary,a):focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.lang:focus-visible{outline-color:#e2fff7}
+[aria-invalid=true]{border:2px solid var(--alert)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin:21px 0 0}
+button{cursor:pointer;line-height:1.25;font-family:inherit;font-size:.9rem;min-height:42px;border-radius:7px}
+.btn{padding:.6rem .9rem;border:1px solid #a8c0ba;background:#fff;color:var(--teal);font-weight:650}
+.btn:hover{background:var(--soft)}
+.primary{background:var(--teal);border-color:var(--teal);color:#fff}.primary:hover{background:#174d47}
+.error{border-left:3px solid var(--alert);padding:.45rem .65rem;color:var(--alert);background:#fff4f2;font-size:.9rem;margin:12px 0 0}
+.result{border-top:5px solid var(--teal)}
+.readout{font:700 clamp(2.8rem,6vw,4rem)/1.15 Georgia,serif;color:var(--teal);margin:13px 0 3px;font-variant-numeric:tabular-nums}
+.readout small{font:inherit;font-size:.48em}
+.caption{font-size:.88rem;color:var(--muted);margin:.15rem 0 .8rem}
+.notice{background:var(--soft);color:#294d48;border-radius:7px;padding:10px 12px;margin:13px 0 0;font-size:.86rem}
+.range-warning{background:#fff5df;color:var(--amber)}
+.track{height:8px;border-radius:10px;background:#dce8e3;overflow:hidden;margin-top:18px}.fill{height:100%;width:0%;background:var(--teal)}
+.track-labels{display:flex;justify-content:space-between;font-size:.76rem;color:var(--muted);margin-top:3px}
+details{border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
+summary{color:var(--teal);font-weight:650;cursor:pointer}
+details p,details li{font-size:.91rem;color:var(--muted)}
+details p{margin:.55rem 0}
+.tier{display:inline-block;color:#214b44;background:var(--soft);font-weight:700;padding:4px 11px;border-radius:5px;margin-top:8px}
+.tier[data-band="intermediate"]{background:#f7efd8;color:#684817}
+.tier[data-band="high"]{background:#f7e9e6;color:#84342c}
+.evidence{margin-top:16px}.evidence h2{font-size:1rem}
+.evidence details:first-child{border:0;margin-top:0;padding-top:0}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.metrics div{background:#f2f7f5;padding:10px 12px;border-radius:7px;min-width:0}
+.metrics dt{font-size:.81rem;color:var(--muted)}.metrics dd{margin:1px 0 0;font-weight:750;font-variant-numeric:tabular-nums}
+.model-code{padding:12px;margin-top:10px;color:var(--ink);background:#f2f7f5;border:1px solid #e5eeea;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.81rem}
+footer{margin:25px 0 35px;color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:12px}
+[hidden]{display:none!important}
+@media(max-width:790px){.grid{grid-template-columns:1fr}.hero{padding-top:30px}}
+@media(max-width:480px){.wrap{padding:0 14px}.card{padding:17px}.fields{grid-template-columns:1fr;gap:12px}.hero h1{font-size:1.95rem}.header{min-height:58px}}
+@media print{body,.top,.card{background:white;color:black}.header{min-height:0}.lang,.actions,.skip{display:none}.grid{display:block}.card{margin-bottom:12px;break-inside:avoid}.hero{padding:10px 0}}
+</style>
+</head>
+<body>
+<a href="#main" class="skip" data-t="skip">Skip to calculator</a>
+<div class="top"><div class="wrap header">
+<span class="identity" data-t="brand">M2 · Community assessment</span>
+<button id="language" class="lang" type="button" lang="zh-CN">中文</button>
+</div></div>
+<main id="main" class="wrap">
+<header class="hero">
+<h1 data-t="title">One-year fall risk calculator</h1>
+<p data-t="intro">Research calculator for the Shanghai M2 model, externally evaluated in the US National Health and Aging Trends Study (NHATS).</p>
+</header>
+<noscript><p>This calculator requires JavaScript. 此计算器需要启用 JavaScript。</p></noscript>
+<div class="grid">
+<form class="card" id="calculator" novalidate autocomplete="off" aria-labelledby="input-title">
+<h2 id="input-title" data-t="inputs">Enter participant measurements</h2>
+<p class="hint" data-t="entryHint">Complete all applicable fields to calculate risk.</p>
+<div class="fields">
+<div class="field"><label for="sex" data-t="sex">Sex as recorded</label>
+<select id="sex" required><option value="" data-t="choose">Select</option><option value="0" data-t="female">Female</option><option value="1" data-t="male">Male</option></select></div>
+<div class="field"><label for="age" data-t="age">Age (years)</label><input id="age" type="number" inputmode="decimal" step="any" required data-placeholder="ageExample" placeholder="e.g. 75"></div>
+<div class="field"><label for="falls" data-t="falls">Fall in the previous year</label>
+<select id="falls" required><option value="" data-t="choose">Select</option><option value="0" data-t="no">No</option><option value="1" data-t="yes">Yes</option></select></div>
+<div class="field"><label for="weight" data-t="weight">Weight (kg)</label><input id="weight" type="number" inputmode="decimal" step="any" required data-placeholder="weightExample" placeholder="e.g. 60"></div>
+<div class="field"><label for="chair" data-t="chair">Five-times sit-to-stand test</label>
+<select id="chair" required><option value="" data-t="choose">Select</option><option value="0" data-t="completed">Completed</option><option value="1" data-t="unable">Unable to complete</option></select></div>
+<div class="field" id="time-field" hidden><label for="time" data-t="time">Completion time (seconds)</label>
+<input id="time" type="number" inputmode="decimal" step="any" disabled data-placeholder="timeExample" placeholder="e.g. 12.0"></div>
+</div>
+<div class="actions">
+<button class="btn primary" type="submit" data-t="calculate">Calculate risk</button>
+<button class="btn" id="example" type="button" data-t="example">Load example</button>
+<button class="btn" id="reset" type="reset" data-t="reset">Clear</button>
+</div>
+<p id="error" class="error" role="alert" hidden></p>
+<details><summary data-t="measurement">How to enter the sit-to-stand result</summary><p data-t="measurementText">Enter the measured time for all five repetitions if the test was completed. If the participant was unable to complete the test, select that option. Leave the result unselected if the test result is unknown.</p></details>
+</form>
+
+<section class="card result" aria-labelledby="result-title">
+<h2 id="result-title" data-t="result">Estimated risk</h2>
+<div id="live-result" role="status" aria-live="polite" aria-atomic="true">
+<div class="readout" id="risk">—</div>
+<p class="caption" id="caption" data-t="waiting">Enter measurements to see the prediction.</p>
+</div>
+<div id="risk-scale" aria-hidden="true" hidden>
+<div class="track"><div class="fill" id="fill"></div></div>
+<div class="track-labels"><span>0%</span><span>50%</span><span>100%</span></div>
+</div>
+<p id="range-warning" class="notice range-warning" role="status" hidden></p>
+<p class="notice" data-t="research">For research and reproducibility. Clinical decisions require assessment beyond this estimate.</p>
+<details id="strata" hidden>
+<summary data-t="strata">Development-cohort research strata</summary>
+<output class="tier" id="tier"></output>
+<p data-t="strataRule">Low &lt;4.96%, intermediate 4.96% to &lt;12.87%, high ≥12.87%. Displayed cutoffs are rounded. The calculation uses full precision and the original cutoffs.</p>
+<p data-t="strataNote">The two cutoffs targeted 90% sensitivity at the lower boundary and 90% specificity at the upper boundary in the development cohort. The upper cutoff had 53.1% specificity in NHATS.</p>
+</details>
+</section>
+</div>
+
+<section class="card evidence" aria-label="Model documentation" id="model-documentation">
+<details>
+<summary data-t="validation">Model performance and validation</summary>
+<p data-t="cohorts">Development and internal validation used a Shanghai community cohort of 3,446 participants. External validation used 3,256 NHATS participants with 11–13 months between interviews.</p>
+<dl class="metrics">
+<div><dt data-t="internalAuc">Internal ROC AUC</dt><dd id="internal-auc"></dd></div>
+<div><dt data-t="externalAuc">External ROC AUC (95% CI)</dt><dd id="external-auc"></dd></div>
+<div><dt data-t="externalCalibration">NHATS mean predicted / observed risk</dt><dd id="external-risk"></dd></div>
+</dl>
+<p data-t="calibrationNote">In NHATS, the model underestimated absolute risk on average. This calculator uses the original Shanghai model and its absolute risk scale.</p>
+</details>
+<details>
+<summary data-t="formula">Equation and input coding</summary>
+<p data-t="formulaNote">The calculator applies the final uniformly shrunken M2 coefficients. For completers, the time term is measured seconds minus 9.13. For non-completers, the inability indicator is 1 and the time term is 0.</p>
+<pre id="equation" class="model-code"></pre>
+<p data-t="coding">Sex is coded 1 for male and 0 for female. Prior fall and inability are coded 1 for yes and 0 for no.</p>
+</details>
+</section>
+<footer><span data-t="privacy">All calculations run locally in this browser. The page does not store or send entries.</span> <span id="version"></span></footer>
+</main>
+<script type="application/json" id="model-data">{
+  "version": "M2 · 2026-11-25",
+  "coefficients": {
+    "intercept": -5.9938483704306655,
+    "sex_male": -0.868930001026426,
+    "age_years": 0.039079295281897596,
+    "prior_fall_1y": 0.6446211236455999,
+    "weight_kg": 0.014655513400734635,
+    "sts_unable": 0.4293989126641637,
+    "sts_time_centered_s": 0.054966318390107786
+  },
+  "features": [
+    "sex_male",
+    "age_years",
+    "prior_fall_1y",
+    "weight_kg",
+    "sts_unable",
+    "sts_time_centered_s"
+  ],
+  "stsCenter": 9.13,
+  "cutoffs": {
+    "lower": 0.04957153296572499,
+    "upper": 0.12874359223815016
+  },
+  "developmentRanges": {
+    "age": [
+      59.0,
+      97.0
+    ],
+    "weight": [
+      35.0,
+      109.6
+    ],
+    "time": [
+      4.1,
+      70.94
+    ]
+  },
+  "internalAuc": 0.6621805306635529,
+  "external": {
+    "auc": {
+      "value": 0.6513809235748039,
+      "lower": 0.6306734775760997,
+      "upper": 0.6728848557708819
+    },
+    "predicted": 0.15786135801342016,
+    "observed": 0.351044226044226
+  },
+  "example": {
+    "sex": 0,
+    "age": 75,
+    "falls": 0,
+    "weight": 60,
+    "chair": 0,
+    "time": 12
+  },
+  "sourceHashes": {
+    "M2_rigorous_shrunken_coefficients.csv": "52dc4270f88fb5d04fc773b8738804199008250de83a13a623e75741ea91b938",
+    "05_final_M2_model_spec.json": "b6ea16b85279757e9c7364d4a59929eadbecf51161594c6b8f22e757d7022ec9",
+    "M2_ROC_risk_cutoffs.json": "5ea99550799ccf750b38183b1f780a1bd1524e26dc5d6b8c9941291c601171b5",
+    "performance.csv": "1f8e2f4ce0aceafbf8494320df8489106cd6c2bc64c4c8e429f7be94bd7f3734",
+    "M1_M2_M3_harmonized_internal_validation.csv": "afd6079793fc37a32598b2d8319e62883539fe27815453a4f06fba80e33adc52",
+    "M2_imputation_base.csv": "d4c981fc741a2dc05dca55201ea6a2bfe6879c5fd1098f684c9bcd70de43799a"
+  }
+}</script>
+<script id="model-logic">
+const MODEL = Object.freeze(JSON.parse(document.getElementById('model-data').textContent));
+const normalizeInputs = ({sex, age, falls, weight, chair, time}) => {
+  const positive = x => typeof x === 'number' && Number.isFinite(x) && x > 0;
+  const binary = x => x === 0 || x === 1;
+  const invalid = ['sex', 'age', 'falls', 'weight', 'chair', 'time'].filter(key => ({
+    sex: !binary(sex), age: !positive(age), falls: !binary(falls), weight: !positive(weight),
+    chair: !binary(chair), time: chair === 0 && !positive(time)
+  })[key]);
+  if (invalid.length) return {invalid};
+  return {invalid, features: {
+    sex_male: sex, age_years: age, prior_fall_1y: falls, weight_kg: weight,
+    sts_unable: chair, sts_time_centered_s: chair === 1 ? 0 : time - MODEL.stsCenter
+  }};
+};
+const predictFeatures = features => {
+  let lp = MODEL.coefficients.intercept;
+  for (const key of MODEL.features) lp += MODEL.coefficients[key] * features[key];
+  if (!Number.isFinite(lp)) return NaN;
+  if (lp >= 0) return 1 / (1 + Math.exp(-lp));
+  const odds = Math.exp(lp);
+  return odds / (1 + odds);
+};
+const classify = risk => risk < MODEL.cutoffs.lower ? 'low' : risk < MODEL.cutoffs.upper ? 'intermediate' : 'high';
+</script>
+<script id="ui-logic">
+const T = {
+en: {
+ skip:'Skip to calculator',brand:'M2 · Community assessment',title:'One-year fall risk calculator',
+ intro:'Research calculator for the Shanghai M2 model, externally evaluated in the US National Health and Aging Trends Study (NHATS).',
+ inputs:'Enter participant measurements',entryHint:'Complete all applicable fields to calculate risk.',
+ sex:'Sex as recorded',choose:'Select',female:'Female',male:'Male',age:'Age (years)',falls:'Fall in the previous year',no:'No',yes:'Yes',
+ weight:'Weight (kg)',chair:'Five-times sit-to-stand test',completed:'Completed',unable:'Unable to complete',time:'Completion time (seconds)',
+ ageExample:'e.g. 75',weightExample:'e.g. 60',timeExample:'e.g. 12.0',
+ calculate:'Calculate risk',example:'Load example',reset:'Clear',
+ measurement:'How to enter the sit-to-stand result',measurementText:'Enter the measured time for all five repetitions if the test was completed. If the participant was unable to complete the test, select that option. Leave the result unselected if the test result is unknown.',
+ result:'Estimated risk',waiting:'Enter measurements to see the prediction.',edited:'Select Calculate risk to update the prediction.',
+ resultCaption:'Model-estimated probability of at least one fall within one year.',
+ research:'For research and reproducibility. Clinical decisions require assessment beyond this estimate.',
+ strata:'Development-cohort research strata',low:'Low research stratum',intermediate:'Intermediate research stratum',high:'High research stratum',
+ strataRule:'Low <4.96%, intermediate 4.96% to <12.87%, high ≥12.87%. Displayed cutoffs are rounded. The calculation uses full precision and the original cutoffs.',
+ strataNote:'The two cutoffs targeted 90% sensitivity at the lower boundary and 90% specificity at the upper boundary in the development cohort. The upper cutoff had 53.1% specificity in NHATS.',
+ validation:'Model performance and validation',cohorts:'Development and internal validation used a Shanghai community cohort of 3,446 participants. External validation used 3,256 NHATS participants with 11–13 months between interviews.',
+ internalAuc:'Internal ROC AUC',externalAuc:'External ROC AUC (95% CI)',externalCalibration:'NHATS mean predicted / observed risk',
+ calibrationNote:'In NHATS, the model underestimated absolute risk on average. This calculator uses the original Shanghai model and its absolute risk scale.',
+ formula:'Equation and input coding',formulaNote:'The calculator applies the final uniformly shrunken M2 coefficients. For completers, the time term is measured seconds minus 9.13. For non-completers, the inability indicator is 1 and the time term is 0.',
+ coding:'Sex is coded 1 for male and 0 for female. Prior fall and inability are coded 1 for yes and 0 for no.',
+ privacy:'All calculations run locally in this browser. The page does not store or send entries.',version:'Model version',
+ invalid:'Enter a valid value for',invalidAll:'Check the numeric measurements.',
+ outside:'Outside the observed Shanghai development range for',uncertain:'Predictions at these values have greater uncertainty.',
+ exampleResult:'Fictional example. Select Calculate risk to see the prediction.'
+},
+'zh-CN': {
+ skip:'跳转至计算器',brand:'M2 · 社区测量',title:'一年跌倒风险计算器',
+ intro:'基于上海社区队列开发的 M2 研究计算器。该模型已在美国国家健康与老龄化趋势研究（NHATS）队列中进行外部验证。',
+ inputs:'录入受试者测量值',entryHint:'填全适用项目后计算风险。',
+ sex:'记录性别',choose:'请选择',female:'女性',male:'男性',age:'年龄（岁）',falls:'过去一年是否跌倒',no:'否',yes:'是',
+ weight:'体重（千克）',chair:'五次起坐测试',completed:'完成',unable:'无法完成',time:'完成用时（秒）',
+ ageExample:'例如 75',weightExample:'例如 60',timeExample:'例如 12.0',
+ calculate:'计算风险',example:'载入示例',reset:'清空',
+ measurement:'如何录入起坐结果',measurementText:'完成者填写五次起坐的实测总用时。无法完成者选择“无法完成”。测试结果未知时保留未选状态。',
+ result:'预测风险',waiting:'录入测量值后即可计算。',edited:'请选择“计算风险”更新结果。',
+ resultCaption:'模型估计的未来一年内至少跌倒一次的概率。',
+ research:'供研究与复现使用。临床决策应结合独立的临床评估。',
+ strata:'开发队列的研究风险分层',low:'低风险研究组',intermediate:'中风险研究组',high:'高风险研究组',
+ strataRule:'低风险 <4.96%，中风险 4.96% 至 <12.87%，高风险 ≥12.87%。界值为显示用的近似值，程序使用全精度原始界值。',
+ strataNote:'下截点以开发队列敏感度 90% 为目标，上截点以特异度 90% 为目标。同一上截点在 NHATS 的实测特异度为 53.1%。',
+ validation:'模型表现与验证',cohorts:'开发和内部验证基于上海社区队列，共 3,446 人。外部验证基于两轮访谈间隔为 11–13 个月的 NHATS 受访者，共 3,256 人。',
+ internalAuc:'内部 ROC AUC',externalAuc:'外部 ROC AUC（95% CI）',externalCalibration:'NHATS 平均预测风险 / 观察风险',
+ calibrationNote:'M2 在 NHATS 中平均低估绝对风险。本计算器沿用上海原模型的概率尺度。',
+ formula:'公式与录入编码',formulaNote:'计算使用 M2 最终统一收缩系数。完成者用时项为实测秒数减 9.13。无法完成者将无法完成指示项设为 1、用时项设为 0。',
+ coding:'男性编码为 1，女性编码为 0。既往跌倒史和起坐无法完成均以 1 表示“是”，0 表示“否”。',
+ privacy:'计算在本机浏览器完成。网页不保存或传送录入值。',version:'模型版本',
+ invalid:'请填写有效值',invalidAll:'请检查测量数值。',
+ outside:'以下项目超出上海开发样本的观察范围',uncertain:'这些数值对应的预测不确定性更大。',
+ exampleResult:'已载入虚拟示例。请选择“计算风险”查看结果。'
+}
+};
+let language = 'en';
+let currentRisk = null;
+let warningFields = [];
+let validationErrors = [];
+let invalidPrediction = false;
+let captionKey = 'waiting';
+const el = id => document.getElementById(id);
+const numeric = id => el(id).value === '' ? null : el(id).valueAsNumber;
+const choice = id => el(id).value === '' ? null : Number(el(id).value);
+const formattedPercent = (p, digits) => new Intl.NumberFormat(language, {
+  style:'percent', minimumFractionDigits:digits, maximumFractionDigits:digits
+}).format(p);
+function render() {
+  const t = T[language];
+  document.documentElement.lang = language;
+  document.title = t.title;
+  document.querySelectorAll('[data-t]').forEach(node => node.textContent = t[node.dataset.t]);
+  document.querySelectorAll('[data-placeholder]').forEach(node => node.placeholder = t[node.dataset.placeholder]);
+  el('model-documentation').setAttribute('aria-label', t.formula);
+  el('language').textContent = language === 'en' ? '中文' : 'English';
+  el('language').lang = language === 'en' ? 'zh-CN' : 'en';
+  el('version').textContent = t.version + ' ' + MODEL.version;
+  el('internal-auc').textContent = MODEL.internalAuc.toFixed(3);
+  const ext = MODEL.external.auc;
+  el('external-auc').textContent = ext.value.toFixed(3) + ' (' + ext.lower.toFixed(3) + '–' + ext.upper.toFixed(3) + ')';
+  el('external-risk').textContent = formattedPercent(MODEL.external.predicted, 1) + ' / ' + formattedPercent(MODEL.external.observed, 1);
+  el('risk').textContent = currentRisk === null ? '—' : formattedPercent(currentRisk, 2);
+  el('caption').textContent = t[captionKey];
+  el('risk-scale').hidden = currentRisk === null;
+  el('strata').hidden = currentRisk === null;
+  if (currentRisk === null) el('strata').open = false;
+  else {
+    el('fill').style.width = (100 * currentRisk) + '%';
+    const band = classify(currentRisk);
+    el('tier').textContent = t[band];
+    el('tier').dataset.band = band;
+  }
+  el('range-warning').hidden = !warningFields.length;
+  el('range-warning').textContent = warningFields.length ? t.outside + (language === 'en' ? ' ' : '：') +
+    warningFields.map(k => t[k]).join(language === 'en' ? ', ' : '、') + (language === 'en' ? '. ' : '。') + t.uncertain : '';
+  el('error').hidden = !validationErrors.length && !invalidPrediction;
+  el('error').textContent = invalidPrediction ? t.invalidAll : validationErrors.length ?
+    t.invalid + (language === 'en' ? ' ' : '：') + validationErrors.map(k => t[k]).join(language === 'en' ? ', ' : '、') : '';
+}
+function updateTimeField() {
+  const completed = choice('chair') === 0;
+  el('time-field').hidden = !completed;
+  el('time').disabled = !completed;
+  el('time').required = completed;
+  if (!completed) el('time').value = '';
+}
+function clearResult(nextCaption) {
+  currentRisk = null;
+  validationErrors = [];
+  warningFields = [];
+  invalidPrediction = false;
+  captionKey = nextCaption;
+  for (const key of ['sex','age','falls','weight','chair','time']) el(key).removeAttribute('aria-invalid');
+}
+el('calculator').addEventListener('submit', event => {
+  event.preventDefault();
+  clearResult('waiting');
+  const values = {sex:choice('sex'), age:numeric('age'), falls:choice('falls'), weight:numeric('weight'), chair:choice('chair'), time:numeric('time')};
+  const check = normalizeInputs(values);
+  validationErrors = check.invalid;
+  if (check.invalid.length) {
+    for (const key of check.invalid) el(key).setAttribute('aria-invalid', 'true');
+    render();
+    el(check.invalid[0]).focus();
+    return;
+  }
+  const result = predictFeatures(check.features);
+  if (!Number.isFinite(result)) { invalidPrediction = true; render(); return; }
+  currentRisk = result;
+  captionKey = 'resultCaption';
+  warningFields = Object.entries(MODEL.developmentRanges)
+    .filter(([key,[low,high]]) => values[key] !== null && (values[key] < low || values[key] > high))
+    .map(([key]) => key);
+  render();
+});
+el('calculator').addEventListener('input', () => {
+  updateTimeField();
+  clearResult('edited');
+  render();
+});
+el('calculator').addEventListener('reset', event => {
+  event.preventDefault();
+  for (const key of ['sex','age','falls','weight','chair','time']) el(key).value = '';
+  updateTimeField();
+  clearResult('waiting');
+  render();
+});
+el('example').addEventListener('click', () => {
+  for (const [key, value] of Object.entries(MODEL.example)) el(key).value = value;
+  updateTimeField();
+  clearResult('exampleResult');
+  render();
+});
+el('language').addEventListener('click', () => {
+  language = language === 'en' ? 'zh-CN' : 'en';
+  render();
+});
+el('equation').textContent = 'p = 1 / (1 + exp(−LP))\nLP = ' + MODEL.coefficients.intercept + '\n' +
+  MODEL.features.map(k => {
+    const coefficient = MODEL.coefficients[k];
+    return ' ' + (coefficient < 0 ? '− ' : '+ ') + Math.abs(coefficient) + ' × ' + k;
+  }).join('\n');
+render();
+</script>
+</body>
+</html>
