@@ -55,12 +55,6 @@ details p{margin:.55rem 0}
 .tier{display:inline-block;color:#214b44;background:var(--soft);font-weight:700;padding:4px 11px;border-radius:5px;margin-top:8px}
 .tier[data-band="intermediate"]{background:#f7efd8;color:#684817}
 .tier[data-band="high"]{background:#f7e9e6;color:#84342c}
-.evidence{margin-top:16px}.evidence h2{font-size:1rem}
-.evidence details:first-child{border:0;margin-top:0;padding-top:0}
-.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
-.metrics div{background:#f2f7f5;padding:10px 12px;border-radius:7px;min-width:0}
-.metrics dt{font-size:.81rem;color:var(--muted)}.metrics dd{margin:1px 0 0;font-weight:750;font-variant-numeric:tabular-nums}
-.model-code{padding:12px;margin-top:10px;color:var(--ink);background:#f2f7f5;border:1px solid #e5eeea;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.81rem}
 footer{margin:25px 0 35px;color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:12px}
 [hidden]{display:none!important}
 @media(max-width:790px){.grid{grid-template-columns:1fr}.hero{padding-top:30px}}
@@ -125,25 +119,6 @@ footer{margin:25px 0 35px;color:var(--muted);font-size:.8rem;border-top:1px soli
 </details>
 </section>
 </div>
-
-<section class="card evidence" aria-label="Model documentation" id="model-documentation">
-<details>
-<summary data-t="validation">Model performance and validation</summary>
-<p data-t="cohorts">Development and internal validation used a Shanghai community cohort of 3,446 participants. External validation used 3,256 NHATS participants with 11–13 months between interviews.</p>
-<dl class="metrics">
-<div><dt data-t="internalAuc">Internal ROC AUC</dt><dd id="internal-auc"></dd></div>
-<div><dt data-t="externalAuc">External ROC AUC (95% CI)</dt><dd id="external-auc"></dd></div>
-<div><dt data-t="externalCalibration">NHATS mean predicted / observed risk</dt><dd id="external-risk"></dd></div>
-</dl>
-<p data-t="calibrationNote">In NHATS, the model underestimated absolute risk on average. This calculator uses the original Shanghai model and its absolute risk scale.</p>
-</details>
-<details>
-<summary data-t="formula">Equation and input coding</summary>
-<p data-t="formulaNote">The calculator applies the final uniformly shrunken M2 coefficients. For completers, the time term is measured seconds minus 9.13. For non-completers, the inability indicator is 1 and the time term is 0.</p>
-<pre id="equation" class="model-code"></pre>
-<p data-t="coding">Sex is coded 1 for male and 0 for female. Prior fall and inability are coded 1 for yes and 0 for no.</p>
-</details>
-</section>
 <footer><span data-t="privacy">All calculations run locally in this browser. The page does not store or send entries.</span> <span id="version"></span></footer>
 </main>
 <script type="application/json" id="model-data">{
@@ -253,11 +228,6 @@ en: {
  strata:'Development-cohort research strata',low:'Low research stratum',intermediate:'Intermediate research stratum',high:'High research stratum',
  strataRule:'Low <4.96%, intermediate 4.96% to <12.87%, high ≥12.87%. Displayed cutoffs are rounded. The calculation uses full precision and the original cutoffs.',
  strataNote:'The two cutoffs targeted 90% sensitivity at the lower boundary and 90% specificity at the upper boundary in the development cohort. The upper cutoff had 53.1% specificity in NHATS.',
- validation:'Model performance and validation',cohorts:'Development and internal validation used a Shanghai community cohort of 3,446 participants. External validation used 3,256 NHATS participants with 11–13 months between interviews.',
- internalAuc:'Internal ROC AUC',externalAuc:'External ROC AUC (95% CI)',externalCalibration:'NHATS mean predicted / observed risk',
- calibrationNote:'In NHATS, the model underestimated absolute risk on average. This calculator uses the original Shanghai model and its absolute risk scale.',
- formula:'Equation and input coding',formulaNote:'The calculator applies the final uniformly shrunken M2 coefficients. For completers, the time term is measured seconds minus 9.13. For non-completers, the inability indicator is 1 and the time term is 0.',
- coding:'Sex is coded 1 for male and 0 for female. Prior fall and inability are coded 1 for yes and 0 for no.',
  privacy:'All calculations run locally in this browser. The page does not store or send entries.',version:'Model version',
  invalid:'Enter a valid value for',invalidAll:'Check the numeric measurements.',
  outside:'Outside the observed Shanghai development range for',uncertain:'Predictions at these values have greater uncertainty.',
@@ -278,11 +248,6 @@ en: {
  strata:'开发队列的研究风险分层',low:'低风险研究组',intermediate:'中风险研究组',high:'高风险研究组',
  strataRule:'低风险 <4.96%，中风险 4.96% 至 <12.87%，高风险 ≥12.87%。界值为显示用的近似值，程序使用全精度原始界值。',
  strataNote:'下截点以开发队列敏感度 90% 为目标，上截点以特异度 90% 为目标。同一上截点在 NHATS 的实测特异度为 53.1%。',
- validation:'模型表现与验证',cohorts:'开发和内部验证基于上海社区队列，共 3,446 人。外部验证基于两轮访谈间隔为 11–13 个月的 NHATS 受访者，共 3,256 人。',
- internalAuc:'内部 ROC AUC',externalAuc:'外部 ROC AUC（95% CI）',externalCalibration:'NHATS 平均预测风险 / 观察风险',
- calibrationNote:'M2 在 NHATS 中平均低估绝对风险。本计算器沿用上海原模型的概率尺度。',
- formula:'公式与录入编码',formulaNote:'计算使用 M2 最终统一收缩系数。完成者用时项为实测秒数减 9.13。无法完成者将无法完成指示项设为 1、用时项设为 0。',
- coding:'男性编码为 1，女性编码为 0。既往跌倒史和起坐无法完成均以 1 表示“是”，0 表示“否”。',
  privacy:'计算在本机浏览器完成。网页不保存或传送录入值。',version:'模型版本',
  invalid:'请填写有效值',invalidAll:'请检查测量数值。',
  outside:'以下项目超出上海开发样本的观察范围',uncertain:'这些数值对应的预测不确定性更大。',
@@ -307,14 +272,9 @@ function render() {
   document.title = t.title;
   document.querySelectorAll('[data-t]').forEach(node => node.textContent = t[node.dataset.t]);
   document.querySelectorAll('[data-placeholder]').forEach(node => node.placeholder = t[node.dataset.placeholder]);
-  el('model-documentation').setAttribute('aria-label', t.formula);
   el('language').textContent = language === 'en' ? '中文' : 'English';
   el('language').lang = language === 'en' ? 'zh-CN' : 'en';
   el('version').textContent = t.version + ' ' + MODEL.version;
-  el('internal-auc').textContent = MODEL.internalAuc.toFixed(3);
-  const ext = MODEL.external.auc;
-  el('external-auc').textContent = ext.value.toFixed(3) + ' (' + ext.lower.toFixed(3) + '–' + ext.upper.toFixed(3) + ')';
-  el('external-risk').textContent = formattedPercent(MODEL.external.predicted, 1) + ' / ' + formattedPercent(MODEL.external.observed, 1);
   el('risk').textContent = currentRisk === null ? '—' : formattedPercent(currentRisk, 2);
   el('caption').textContent = t[captionKey];
   el('risk-scale').hidden = currentRisk === null;
@@ -391,11 +351,6 @@ el('language').addEventListener('click', () => {
   language = language === 'en' ? 'zh-CN' : 'en';
   render();
 });
-el('equation').textContent = 'p = 1 / (1 + exp(−LP))\nLP = ' + MODEL.coefficients.intercept + '\n' +
-  MODEL.features.map(k => {
-    const coefficient = MODEL.coefficients[k];
-    return ' ' + (coefficient < 0 ? '− ' : '+ ') + Math.abs(coefficient) + ' × ' + k;
-  }).join('\n');
 render();
 </script>
 </body>
