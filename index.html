@@ -114,7 +114,7 @@ footer{margin:25px 0 35px;color:var(--muted);font-size:.8rem;border-top:1px soli
 <details id="strata" hidden>
 <summary data-t="strata">Development-cohort research strata</summary>
 <output class="tier" id="tier"></output>
-<p data-t="strataRule">Low &lt;4.96%, intermediate 4.96% to &lt;12.87%, high ≥12.87%. Displayed cutoffs are rounded. The calculation uses full precision and the original cutoffs.</p>
+<p data-t="strataRule">Low &lt;4.98%, intermediate 4.98% to &lt;12.94%, high ≥12.94%. Displayed cutoffs are rounded. The calculation uses full precision and the original cutoffs.</p>
 <p data-t="strataNote">The two cutoffs targeted 90% sensitivity at the lower boundary and 90% specificity at the upper boundary in the development cohort. The upper cutoff had 53.1% specificity in NHATS.</p>
 </details>
 </section>
@@ -122,15 +122,15 @@ footer{margin:25px 0 35px;color:var(--muted);font-size:.8rem;border-top:1px soli
 <footer><span data-t="privacy">All calculations run locally in this browser. The page does not store or send entries.</span> <span id="version"></span></footer>
 </main>
 <script type="application/json" id="model-data">{
-  "version": "M2 · 2026-11-25",
+  "version": "M2 · 2026-12-14 · n=3,445",
   "coefficients": {
-    "intercept": -5.9938483704306655,
-    "sex_male": -0.868930001026426,
-    "age_years": 0.039079295281897596,
-    "prior_fall_1y": 0.6446211236455999,
-    "weight_kg": 0.014655513400734635,
-    "sts_unable": 0.4293989126641637,
-    "sts_time_centered_s": 0.054966318390107786
+    "intercept": -6.007525593106845,
+    "sex_male": -0.8737096803169705,
+    "age_years": 0.03915132901290296,
+    "prior_fall_1y": 0.6449358445713927,
+    "weight_kg": 0.014795373681906462,
+    "sts_unable": 0.40831901868467546,
+    "sts_time_centered_s": 0.05818570444419137
   },
   "features": [
     "sex_male",
@@ -142,13 +142,13 @@ footer{margin:25px 0 35px;color:var(--muted);font-size:.8rem;border-top:1px soli
   ],
   "stsCenter": 9.13,
   "cutoffs": {
-    "lower": 0.04957153296572499,
-    "upper": 0.12874359223815016
+    "lower": 0.04982676398021277,
+    "upper": 0.1294240840712142
   },
   "developmentRanges": {
     "age": [
-      59.0,
-      97.0
+      60,
+      97
     ],
     "weight": [
       35.0,
@@ -159,14 +159,14 @@ footer{margin:25px 0 35px;color:var(--muted);font-size:.8rem;border-top:1px soli
       70.94
     ]
   },
-  "internalAuc": 0.6621805306635529,
+  "internalAuc": 0.663,
   "external": {
     "auc": {
-      "value": 0.6513809235748039,
-      "lower": 0.6306734775760997,
-      "upper": 0.6728848557708819
+      "value": 0.6505805621907295,
+      "lower": 0.6297422940463756,
+      "upper": 0.6722415365835016
     },
-    "predicted": 0.15786135801342016,
+    "predicted": 0.1591824306093316,
     "observed": 0.351044226044226
   },
   "example": {
@@ -178,12 +178,10 @@ footer{margin:25px 0 35px;color:var(--muted);font-size:.8rem;border-top:1px soli
     "time": 12
   },
   "sourceHashes": {
-    "M2_rigorous_shrunken_coefficients.csv": "52dc4270f88fb5d04fc773b8738804199008250de83a13a623e75741ea91b938",
-    "05_final_M2_model_spec.json": "b6ea16b85279757e9c7364d4a59929eadbecf51161594c6b8f22e757d7022ec9",
-    "M2_ROC_risk_cutoffs.json": "5ea99550799ccf750b38183b1f780a1bd1524e26dc5d6b8c9941291c601171b5",
-    "performance.csv": "1f8e2f4ce0aceafbf8494320df8489106cd6c2bc64c4c8e429f7be94bd7f3734",
-    "M1_M2_M3_harmonized_internal_validation.csv": "afd6079793fc37a32598b2d8319e62883539fe27815453a4f06fba80e33adc52",
-    "M2_imputation_base.csv": "d4c981fc741a2dc05dca55201ea6a2bfe6879c5fd1098f684c9bcd70de43799a"
+    "M2_rigorous_shrunken_coefficients.csv": "01e1908ddfe0af62b34ee7fcf239552af507edfc8f7288d713d200623ae128b7",
+    "05_final_M2_model_spec.json": "a0496720ba679ccb1e499978ae0c7e2d6d300851768dbbca3a8a466c2c4e95f4",
+    "M2_ROC_risk_cutoffs.json": "27769fcb36a394f182fb0a9f2dfaa6538f859c25f9f1fd5a702b2e47566bb9a8",
+    "performance.csv": "ce4d434c47ca2719514fa3f9921bbdaf2050acdbf5b865633a4e1087a1830fff"
   }
 }</script>
 <script id="model-logic">
@@ -226,7 +224,7 @@ en: {
  resultCaption:'Model-estimated probability of at least one fall within one year.',
  research:'For research and reproducibility. Clinical decisions require assessment beyond this estimate.',
  strata:'Development-cohort research strata',low:'Low research stratum',intermediate:'Intermediate research stratum',high:'High research stratum',
- strataRule:'Low <4.96%, intermediate 4.96% to <12.87%, high ≥12.87%. Displayed cutoffs are rounded. The calculation uses full precision and the original cutoffs.',
+ strataRule:'Low <4.98%, intermediate 4.98% to <12.94%, high ≥12.94%. Displayed cutoffs are rounded. The calculation uses full precision and the original cutoffs.',
  strataNote:'The two cutoffs targeted 90% sensitivity at the lower boundary and 90% specificity at the upper boundary in the development cohort. The upper cutoff had 53.1% specificity in NHATS.',
  privacy:'All calculations run locally in this browser. The page does not store or send entries.',version:'Model version',
  invalid:'Enter a valid value for',invalidAll:'Check the numeric measurements.',
@@ -246,7 +244,7 @@ en: {
  resultCaption:'模型估计的未来一年内至少跌倒一次的概率。',
  research:'供研究与复现使用。临床决策应结合独立的临床评估。',
  strata:'开发队列的研究风险分层',low:'低风险研究组',intermediate:'中风险研究组',high:'高风险研究组',
- strataRule:'低风险 <4.96%，中风险 4.96% 至 <12.87%，高风险 ≥12.87%。界值为显示用的近似值，程序使用全精度原始界值。',
+ strataRule:'低风险 <4.98%，中风险 4.98% 至 <12.94%，高风险 ≥12.94%。界值为显示用的近似值，程序使用全精度原始界值。',
  strataNote:'下截点以开发队列敏感度 90% 为目标，上截点以特异度 90% 为目标。同一上截点在 NHATS 的实测特异度为 53.1%。',
  privacy:'计算在本机浏览器完成。网页不保存或传送录入值。',version:'模型版本',
  invalid:'请填写有效值',invalidAll:'请检查测量数值。',
